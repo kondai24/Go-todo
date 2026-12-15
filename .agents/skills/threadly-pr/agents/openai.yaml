@@ -1,4 +1,4 @@
 interface:
   display_name: "Threadly PR作成"
   short_description: "Threadlyの差分に合う図表と短い日本語でDraft PR・Stack PRを作成する"
-  default_prompt: "Use $threadly-pr to prepare a concise Japanese PR description for Threadly. Choose tables, Mermaid, or screenshots to suit the diff and summarize verification. Publish only when requested."
+  default_prompt: "Use $threadly-pr to prepare a concise Japanese PR description for Threadly. Always explain who needs the change and why, then how the solution addresses that need. Choose tables, Mermaid, or screenshots to suit the diff and summarize verification. Publish only when requested."
