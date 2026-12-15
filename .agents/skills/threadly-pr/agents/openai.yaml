@@ -1,4 +1,4 @@
 interface:
   display_name: "Threadly PR作成"
-  short_description: "Threadly向けに検証済みのDraft PR・Stack PRを組み立てる"
-  default_prompt: "Use $threadly-pr to split, validate, and publish clear draft pull requests or a Stack PR for Threadly."
+  short_description: "Threadlyの差分に合う図表と短い日本語でDraft PR・Stack PRを作成する"
+  default_prompt: "Use $threadly-pr to prepare a concise Japanese PR description for Threadly. Use separate Markdown headings ## 背景, ## 解決手法, and ## 確認結果 in that order. Always explain who needs the change and why, then how the solution addresses that need. Choose tables, Mermaid, or screenshots to suit the diff and summarize verification. Publish only when requested."

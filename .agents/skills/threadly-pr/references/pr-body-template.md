@@ -1,68 +1,65 @@
-# Threadly PR body template
+# 差分に合わせたPR本文
 
-Use this template after inspecting the actual diff. Replace every placeholder; remove a section only when it is genuinely not applicable and write `該当なし` with a reason when that is clearer.
+`## 背景` で変更が必要な理由を説明し、`## 解決手法` で課題に対応する変更を示す。末尾は `## 確認結果` とする。複数の課題がある場合も3つの見出しを残し、各節で対象を同じ順に並べる。
 
-```markdown
-## 概要
+| レビュアーが知りたいこと | 見せ方 |
+| --- | --- |
+| どの条件で挙動が変わるか | 条件・変更前・変更後の表。APIならステータスや返却値を示す |
+| どこで何を判断するか | Mermaidのflowchartで変更した責務や分岐を示す |
+| どの順に処理するか | MermaidのsequenceDiagramで呼び出し順やトランザクション境界を示す |
+| 画面がどう変わるか | 同じ条件で撮った変更前後の画像を横に並べる。新規画面なら変更後の1枚でよい |
+| 文言・ドキュメントのどこが変わるか | 変更点と読む人への効果を短く書く |
 
-<!-- 何を変更し、誰にどんな影響があるか。結論を先に書く。 -->
+画像は機密情報を含まず、レビュアーが閲覧できる実物だけを使う。撮影できない場合は操作と表示の違いを短く書き、目視確認の有無を明記する。架空のURLやローカルパスは載せない。
 
-## Stack構成
+## 例1　仕様と実装の両方に判断が必要な場合
 
-<!-- 通常PRなら「該当なし」。Stack PRなら、このPRの層、直下のbase PR、後続PR、層の境界を記す。 -->
+以下は架空の差分と検証結果。表では利用者から見た違い、図では認可を担当する層を示す。仕様だけの変更なら図を、内部設計だけの変更なら表を省く。
 
-## 背景・原因
+````markdown
+## 背景
 
-<!-- なぜ変更したか。バグ修正でなければ「該当なし」ではなく、変更の動機を書く。 -->
+投稿の編集時にログインの有無しか確認していないため、別のユーザーが作成者の許可なく本文を上書きできます。
 
-## やったこと
+## 解決手法
 
-- <!-- 変更1 -->
-- <!-- 変更2 -->
+Usecaseでログインユーザーと投稿の作成者を照合し、一致した場合だけ更新します。
 
-## 変更結果
+| 操作する人 | 変更前 | 変更後 |
+| --- | --- | --- |
+| 作成者 | 200・更新 | 200・更新 |
+| 作成者以外のログインユーザー | 200・更新 | 403・更新なし |
 
-<!-- 観測できる結果、レスポンス、画面、生成物、テスト結果など。未確認の期待値は書かない。 -->
-
-## 影響範囲
-
-- **対象**: <!-- 影響を受けるAPI、画面、利用者、開発者 -->
-- **互換性**: <!-- 後方互換性、破壊的変更、設定/データ移行の有無 -->
-
-## やらないこと
-
-- <!-- このPRの対象外。例: APIのみのためfront/は変更しない -->
-
-## 注意事項
-
-- <!-- マージ後のmigration、環境変数、起動条件、手動作業など。なければ「なし」。 -->
-
-## 確認手順
-
-### 自動確認
-
-- [x] `<!-- command -->` — <!-- 実際の結果 -->
-- [ ] `<!-- 未実施のcommand -->` — <!-- 未実施・blockerの理由 -->
-
-### 手動確認
-
-1. <!-- 前提条件 -->
-2. <!-- 操作 -->
-3. <!-- 期待結果 -->
-
-## 課題・特に見てほしい箇所
-
-- <!-- 未解決の懸念、判断してほしい設計、境界条件。なければ「なし」。 -->
-
-## 備考
-
-- <!-- Issue、設計ノート、生成コマンド、関連PRなど。なければ「なし」。 -->
+```mermaid
+flowchart LR
+    M["Middlewareで認証"] --> U{"Usecaseで作成者IDと照合"}
+    U -->|一致| R["Repositoryで更新"]
+    U -->|不一致| E["更新せず権限エラーを返す"]
 ```
 
-## Writing rules
+## 確認結果
 
-- Keep the summary and impact understandable without reading the diff first.
-- Distinguish facts, interpretations, and open questions.
-- Include exact commands and their actual result; label environment-dependent checks as skipped or blocked.
-- Prefer a short screenshot for UI changes. Use a short video only when interaction or timing cannot be understood from text or images; avoid long GIFs.
-- Link repository issues and public design documents, but never publish private Obsidian paths or personal notes.
+`cd api && go test ./...` 成功。DB統合テストは専用DB未起動のため未実施。
+````
+
+## 例2　小さなドキュメント変更の場合
+
+```markdown
+## 背景
+
+READMEにDBの準備手順がなく、初めて起動する開発者がいつマイグレーションを実行すべきか判断できません。
+
+## 解決手法
+
+READMEのDB起動とAPI起動の間に、マイグレーションの実行コマンドを追加しました。
+
+## 確認結果
+
+`git diff --check` 成功。起動手順の実行はDocker停止のため未実施。
+```
+
+## 公開前の確認
+
+- 重要な影響や作業は本文に残す。APIのみの変更で画面対応が別途必要なら、その境界や後続PRを示す。
+- 検証は実行場所が分かるコマンドと実際の結果を記す。手動確認は操作と観測結果を対にする。項目が多いときは表にまとめる。
+- GitHubで読めるMarkdownを使う。表の列数、Mermaidのコードフェンス、画像の代替テキストと参照先を確認する。

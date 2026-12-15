@@ -1,11 +1,11 @@
 ---
 name: threadly-pr
-description: Prepare, validate, and publish clear draft pull requests or Stack PRs for the Threadly repository. Use when Codex needs to inspect a Threadly change, split a large dependent change into reviewable branch layers, select the relevant api/front checks, write Japanese PR descriptions with purpose, cause, actions, results, scope, verification, and review focus, or commit, push, and open draft PRs.
+description: Prepare, validate, and publish clear draft pull requests or Stack PRs for the Threadly repository. Use when Codex needs to inspect a Threadly change, split a large dependent change into reviewable branch layers, select the relevant api/front checks, write concise Japanese PR descriptions using before/after tables, Mermaid diagrams, or screenshots as appropriate, or commit, push, and open draft PRs.
 ---
 
 # Threadly PR作成
 
-Threadlyの変更を、レビュワーが目的・理由・影響・確認結果を短時間で理解できるPull Requestへ整える。PRはコード提出の付属物ではなく、後から変更意図と検証根拠を追える開発文書として扱う。
+レビューで判断が必要な変更と検証結果を、差分に合う図表と短い日本語で伝える。
 
 ## Workflow
 
@@ -46,35 +46,19 @@ Run checks appropriate to the changed paths and record exact results:
 - Stack PRでは、各branchのbaseが直下の層であること、`gh stack view --json` の `needsRebase` がすべて`false`であることを確認する。各PRの差分は、Stack全体ではなく直下のbaseとの差分で確認する。
 - Separate passed checks, failed checks, skipped checks, and environment blockers. Never present a skipped check as passed.
 
-If a test prints `error` or `warn`, determine whether it is an expected test fixture message. Mention unresolved warnings in the PR under `課題` or `注意事項`.
+If a test prints `error` or `warn`, determine whether it is an expected test fixture message. Keep unresolved warnings visible in the PR.
 
 ### 3. Write the PR
 
-Read [references/pr-body-template.md](references/pr-body-template.md), then fill every section with evidence from the diff and checks. Use concise Japanese prose and real Markdown newlines.
+[本文の書き方と例](references/pr-body-template.md)を読み、baseとの差分と検証結果から書く。タイトルは変更の結果が分かる日本語にする。独立した目的はPRを分け、既定はDraftとする。
 
-本文は、次の順でレビューに必要な情報を渡す。
+すべてのPRで `## 背景`、`## 解決手法`、`## 確認結果` をこの順に独立した見出しとして書く。小さな変更でも見出しを残し、表の列名や太字で代用しない。
 
-1. `概要`の冒頭1〜2文で、利用者または開発者にとっての結果（What）と目的（Why）を先に述べる。
-2. `やったこと`で、実装方針（How）を具体的なendpoint、境界、データ、生成物の単位で示す。`その他`や`もろもろ`のような曖昧な表現を使わない。
-3. `変更結果`と`影響範囲`で、観測できる振る舞い、互換性、設定・migration・利用側への影響を区別して書く。
-4. `確認手順`には、実行したコマンドと実際の結果を記す。未実施・環境依存・失敗した確認は、理由とともに`注意事項`または`課題`へ記す。
-5. `課題・特に見てほしい箇所`には、設計判断、セキュリティ境界、互換性、保留事項など、レビュアーが判断すべき点だけを具体的に書く。
-
-Required sections:
-
-- `概要`: what changed and the user/developer impact.
-- `Stack構成`: Stack PRでの層、直下のbase、後続PR、層の境界。通常PRでは該当なしとする。
-- `背景・原因`: why the change was needed; for non-fixes, state `該当なし` and explain the motivation instead.
-- `やったこと`: short, concrete bullets.
-- `変更結果`: observable behavior, files, generated output, screenshots, or command results. Do not add a video for a change that is adequately shown by text.
-- `影響範囲`: 対象ユーザー・API/画面・互換性・設定やデータへの影響。影響がない場合も根拠とともに明記する。
-- `やらないこと`: explicit out-of-scope items, especially `front/` for API-only work.
-- `注意事項`: migration, startup, configuration, reviewer setup, or post-merge steps.
-- `確認手順`: reproducible commands and manual steps, including prerequisites such as Docker/MySQL.
-- `課題・特に見てほしい箇所`: unresolved concerns and focused review questions. Do not hide a known limitation.
-- `備考`: related issues, designs, generated files, or other context.
-
-Choose a title that states the result, not a vague activity. Keep the PR focused; split independent purposes instead of hiding them in one description. Stack PRでは、各層の本文だけで目的・境界・検証が分かるようにし、`Stack構成`と`備考`へ下位/上位PRを記す。Default to a Draft PR so unfinished work cannot be merged accidentally.
+1. **背景**には、誰がどんな場面で何をできず、どんな不都合があるかを書く。新機能なら、現状では満たせない利用者の目的を示す。依頼・Issue・変更前の挙動を根拠にし、未確認の原因や被害を作らない。
+2. **解決手法**には、その不都合をどの変更でどう解消するかを書く。仕様の違いは変更前後の表、責務や処理順はMermaid、画面の違いは実際のスクリーンショットで示す。仕様と設計の両方が重要なら併用する。
+3. 破壊的変更、移行手順、未解決の懸念、判断を求める点があれば、該当箇所の近くに短く明記する。Stack PRだけ、直下のbase → この層の責務 → 後続PRを冒頭付近に1行で示す。
+4. 末尾の**確認結果**に検証内容と結果を簡潔に記す。失敗・未実施は理由も示す。長い再現手順やログだけを折りたたむ。
+5. 図表と同じ説明、ファイルの羅列、空の見出し、「該当なし」を削る。図の矢印や表の変更前後が実際のコードと一致するか確認する。
 
 ### 4. Commit, publish, and verify
 
